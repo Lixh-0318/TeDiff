@@ -21,7 +21,7 @@ Conventional 2D-3D cross-modal retrieval is under the closed-set setting, aiming
 ## Framework
 ![TeDiff framework](TeDiff/img/framework.png)
 
-Overview of our framework. During training, image features are aligned with both point cloud geometric features and visual-domain features to learn cross-modal representations. During inference, (a) Geometry-Visual Representation Fusion (GVRF) integrates the geometric and visual-domain features into more discriminative 3D embeddings. (b) Gallery Neighborhood Diffusion(GND) enhancesgalleryrepresentationsbypropagatingfeaturesoverasimilarity-awareneighborhood graph, while (c) Cross Modal Query Refinement (CMQR) updates query representations using informative cross-modal neighbors from the diffused gallery.
+Overview of our framework. During training, image features are aligned with both point cloud geometric features and visual-domain features to learn cross-modal representations. During inference, (a) Geometry-Visual Representation Fusion (GVRF) integrates the geometric and visual-domain features into more discriminative 3D embeddings. (b) Gallery Neighborhood Diffusion (GND) enhances gallery representations by propagating features over a similarity-aware neighborhood graph, while (c) Cross Modal Query Refinement (CMQR) updates query representations using informative cross-modal neighbors from the diffused gallery.
 ## Environment
 
 ## Requirements
