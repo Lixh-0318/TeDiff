@@ -24,13 +24,35 @@ Conventional 2D-3D cross-modal retrieval is under the closed-set setting, aiming
 Overview of our framework. During training, image features are aligned with both point cloud geometric features and visual-domain features to learn cross-modal representations. During inference, (a) Geometry-Visual Representation Fusion (GVRF) integrates the geometric and visual-domain features into more discriminative 3D embeddings. (b) Gallery Neighborhood Diffusion(GND) enhancesgalleryrepresentationsbypropagatingfeaturesoverasimilarity-awareneighborhood graph, while (c) Cross Modal Query Refinement (CMQR) updates query representations using informative cross-modal neighbors from the diffused gallery.
 ## Environment
 
-The training code requires Linux, an NVIDIA GPU, CUDA-enabled PyTorch, NumPy, SciPy, scikit-learn, and h5py. Install PyTorch for your CUDA environment using the [official installation instructions](https://pytorch.org/get-started/locally/), then install the remaining core dependencies:
+## Requirements
+
+- Python 3.8.20
+- PyTorch 2.1.0 (CUDA 11.8)
+- NumPy 1.23.5
+- SciPy 1.10.1
+- scikit-learn 1.3.2
+- h5py 3.7.0
+
+### Installation
+
+Create a Conda environment:
 
 ```bash
-pip install numpy scipy scikit-learn h5py
+conda create -n tediff python=3.8.20 -y
+conda activate tediff
 ```
 
-The exact tested Python, PyTorch, CUDA, and dependency versions will be provided with the reproducibility release. The command above lists dependencies; it is not a version-pinned environment.
+Install PyTorch with CUDA 11.8 support:
+
+```bash
+pip install torch==2.1.0 --index-url https://download.pytorch.org/whl/cu118
+```
+
+Install the remaining dependencies:
+
+```bash
+pip install numpy==1.23.5 scipy==1.10.1 scikit-learn==1.3.2 h5py==3.7.0
+```
 
 ## Datasets
 
@@ -42,7 +64,6 @@ The exact tested Python, PyTorch, CUDA, and dependency versions will be provided
 | OS-MN40-CMR | 8 | 32 | 2,821 | 9,487 |
 | OS-ABO21-CMR | 4 | 17 | 1,082 | 5,557 |
 
-Use the fixed benchmark splits. Randomly resplitting categories defines a different experiment.
 
 ### Download status
 
@@ -103,13 +124,11 @@ Each MN40 split manifest is a JSON list with records containing:
 ]
 ```
 
-The example illustrates the schema, not an actual benchmark record. `original_label` is used for retrieval evaluation; `mapped_label` supplies the training label. Each feature file is a serialized dictionary keyed by object identifier. The MN40 loader also accepts a dictionary containing `us` and `feats`.
-
 The configuration names are `b16` (512-dimensional inputs) and `bigG14` (1280-dimensional inputs) in `tools/feature_config.py`.
 
 ## Training and Evaluation
 
-Run commands from the code repository root, where `train_dual.py` is located.
+Run commands from the code repository root, where `train.py` is located.
 
 ### OS-MN40-CMR: B/16
 
@@ -154,8 +173,8 @@ The prepared code includes launch scripts for all three benchmarks:
 
 | Benchmark | Training entry point | Launch script |
 | :--- | :--- | :--- |
+| OS-MN40-CMR | `train.py` | `train.sh` |
 | OS-MN10-CMR | `train_modelnet10.py` | `train_modelnet10.sh` |
-| OS-MN40-CMR | `train_dual.py` | `train.sh` |
 | OS-ABO21-CMR | `train_abo.py` | `train_abo.sh` |
 
 Before launching, set the dataset and metadata paths in the selected script to your local locations. The prepared scripts run both `b16` and `bigG14` configurations sequentially.
