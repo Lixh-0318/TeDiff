@@ -17,7 +17,7 @@ from tools.modelnet10_dataset import (
     ModelNet10FeatureDataset,
     modelnet10_collate_fn,
 )
-from train_dual import test, train_epoch
+from train import test, train_epoch
 
 
 warnings.filterwarnings("ignore", category=FutureWarning)
