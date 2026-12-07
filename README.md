@@ -10,23 +10,15 @@ Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
 
 Huazhong Agricultural University
 
-[Overview](#overview) | [Results](#results) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) | [Citation](#citation)
+[Abstract](#Abstract) | [Results](#results) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) | [Citation](#citation)
 
 </div>
 
 Official implementation of TeDiff for open-set 2D-3D cross-modal retrieval.
 
-## Overview
+## Abstract
 
-TeDiff learns a shared representation for image-to-point-cloud (I2P) and point-cloud-to-image (P2I) retrieval, then refines gallery and query descriptors at test time. Training and evaluation categories are disjoint: the categories used for evaluation are excluded from downstream training.
-
-The framework contains three components:
-
-- **GVRF** fuses geometric features with visual features extracted from rendered depth views.
-- **GND** diffuses gallery descriptors over a neighborhood graph to improve local consistency.
-- **CMQR** refines each query using its cross-modal gallery neighbors.
-
-The pipeline uses frozen pretrained features as inputs. Downstream projection modules are trained on seen categories; GND and CMQR operate on the resulting descriptors without test-time gradient updates. Gallery diffusion can be cached for a fixed gallery.
+Conventional 2D-3D cross-modal retrieval is under the closed-set setting, aiming to learn discriminative cross-modal representations for known, predefined categories. The learned correspondences, however, often generalize poorly to unseen categories in open-world scenarios. In this paper, we first introduce a novel open-set 2D-3D cross-modal retrieval task. Then, we propose a simple but effective framework termed Test-Time Diffusion (TeDiff) for this task. We demonstrate that by utilizing local neighborhood structures within the unseen gallery at test time, TeDiff effectively mitigates the semantic shift from seen to unseen categories. It works by constructing a similarity-aware neighborhood graph over unseen gallery features and performing feature diffusion, thereby strengthening informative local relations while reducing the influence of unreliable connections. With the diffused gallery, we further refine each query representation by aggregating the diffused features of its most relevant cross-modal neighbors, thereby improving the consistency between query and gallery. To bridge the modality gap, we further fuse point cloud geometric representations with visual features extracted from projected depth views for better alignment with 2D representations. Finally, we curate three benchmarks (i.e., OS-MN10-CMR, OS-MN40-CMR, and OS-ABO21-CMR) and conduct extensive evaluations. By re-implementing 12 competitive cross-modal methods as baselines, we show that TeDiff greatly surpasses all counterparts. Remarkably, we achieve substantial mAP gains of 24.36% and 25.54% over the best-performing counterpart on OS-MN10-CMR and OS-MN40-CMR, respectively.
 
 ## Results
 
