@@ -8,13 +8,11 @@
 
 Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
 
-Huazhong Agricultural University
-
 [Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) | [Citation](#citation)
 
 </div>
 
-Official implementation of TeDiff for open-set 2D-3D cross-modal retrieval.
+Official implementation of TeDiff: Test-Time Diffusion for Open-Set 2D-3D Cross-Modal Retrieval.
 
 ## Abstract
 
