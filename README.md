@@ -6,7 +6,19 @@
 
 **AAAI 2027**
 
-Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
+<p align="center">
+  <b>Xianhe Li</b><sup>1,2</sup>,
+  <b>Jie Yu</b><sup>1,2</sup>,
+  <b>Wenjie Wang</b><sup>1,2</sup>,
+  <b>Xinwei He</b><sup>1,2,3,*</sup>,
+  <b>Yulong Wang</b><sup>1,2,3,*</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup>Engineering Research Center of Intelligent Technology for Agriculture, Ministry of Education, China<br>
+  <sup>2</sup>College of Informatics, Huazhong Agricultural University, China<br>
+  <sup>3</sup>Key Laboratory of Smart Farming Technology for Agricultural Animals, Ministry of Agriculture and Rural Affairs, China
+</p>
 
 [Abstract](#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) 
 
