@@ -119,35 +119,6 @@ The configuration names are `b16` (512-dimensional inputs) and `bigG14` (1280-di
 
 ## Training and Testing
 
-Run commands from the code repository root, where `train.py` is located.
-
-### OS-MN40-CMR: B/16
-
-After preparing the features and split manifests, run:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python -u train_dual.py \
-    --dataset_dir /home/data/openset-data/OS-MN40-CMR \
-    --feat_backbone b16 \
-    --save ./checkpoints_final_v4/mn40_b16_full \
-    --batch_size 128 \
-    --eval_batch_size 64 \
-    --epochs 120 \
-    --lr 0.001 \
-    --lr_pt 0.001 \
-    --lr_step 100 \
-    --weight_decay 1e-3 \
-    --w_inst_c 1.5 \
-    --w_intra 1.0 \
-    --late_alpha 0.5 \
-    --diffusion_k 25 \
-    --diffusion_lambda 1.0 \
-    --diffusion_tau 0.1 \
-    --diffusion_steps 5 \
-    --cross_diffusion_k 25 \
-    --cross_diffusion_beta 1.0
-```
-
 
 The final console summary reports I2P, P2I, Mean, and the selected epoch. This command trains the downstream model and evaluates it during training; it does not load an existing checkpoint for evaluation only.
 
@@ -176,7 +147,7 @@ CUDA_VISIBLE_DEVICES=0 bash train_abo.sh
 
 ```bash
 python train_modelnet10.py 
-python train_dual.py 
+python train.py 
 python train_abo.py 
 ```
 
