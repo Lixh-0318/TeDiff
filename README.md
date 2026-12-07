@@ -198,8 +198,3 @@ TeDiff/
 
 
 
-
-## Acknowledgments
-
-We thank the developers of [ULIP](https://github.com/salesforce/ULIP), [CLIP](https://github.com/openai/CLIP), and [OpenCLIP](https://github.com/mlfoundations/open_clip) for making their pretrained models and tools available to the research community.
-
