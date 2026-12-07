@@ -8,11 +8,8 @@
 
 Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
 
-[Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) 
+[Abstract](#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) 
 
-</div>
-
-Official implementation of TeDiff: Test-Time Diffusion for Open-Set 2D-3D Cross-Modal Retrieval.
 
 ## Abstract
 
