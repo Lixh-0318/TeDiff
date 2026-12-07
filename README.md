@@ -8,7 +8,7 @@
 
 Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
 
-[Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) | [Citation](#citation)
+[Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) 
 
 </div>
 
@@ -157,13 +157,6 @@ CUDA_VISIBLE_DEVICES=0 python -u train_dual.py \
     --cross_diffusion_beta 1.0
 ```
 
-The current MN40 entry point evaluates both retrieval directions every five epochs and saves the pair of checkpoints with the highest mean test mAP:
-
-```text
-checkpoints_final_v4/mn40_b16_full/
-├── best-img_net.pth
-└── best-pt_net.pth
-```
 
 The final console summary reports I2P, P2I, Mean, and the selected epoch. This command trains the downstream model and evaluates it during training; it does not load an existing checkpoint for evaluation only.
 
@@ -177,7 +170,6 @@ The prepared code includes launch scripts for all three benchmarks:
 | OS-MN10-CMR | `train_modelnet10.py` | `train_modelnet10.sh` |
 | OS-ABO21-CMR | `train_abo.py` | `train_abo.sh` |
 
-Before launching, set the dataset and metadata paths in the selected script to your local locations. The prepared scripts run both `b16` and `bigG14` configurations sequentially.
 
 ```bash
 # OS-MN10-CMR
@@ -190,20 +182,13 @@ CUDA_VISIBLE_DEVICES=0 bash train.sh
 CUDA_VISIBLE_DEVICES=0 bash train_abo.sh
 ```
 
-The root argument is dataset-specific: MN10 uses `--h5_dir`, MN40 uses `--dataset_dir`, and ABO uses `--dataset_root` together with metadata and HDF5 paths. Check the corresponding entry point for its supported feature-file arguments:
 
 ```bash
-python train_modelnet10.py --help
-python train_dual.py --help
-python train_abo.py --help
+python train_modelnet10.py 
+python train_dual.py 
+python train_abo.py 
 ```
 
-### Reproducibility notes
-
-- The current training entries initialize Python, NumPy, and PyTorch with seed `2000`. Exact results can still depend on software versions, hardware, and GPU operations.
-- RGB view sampling is part of the data pipeline. In the MN40 loader, two views are sampled in both training and evaluation when an object has multiple stored views. Keep the original feature pool and sampling protocol when comparing results.
-- GND and CMQR use the gallery descriptors of the evaluated retrieval direction. A changed gallery requires rebuilding its diffusion result.
-- Paper results above are reference values; reproduction logs and downloadable checkpoints will accompany the release.
 
 ## Repository Structure
 
@@ -212,8 +197,7 @@ TeDiff/
 ├── models/                 # Image and point/depth projection modules
 ├── losses/                 # Cross-modal and supervised contrastive losses
 ├── tools/                  # Dataset loaders and feature configuration
-├── data_split/             # Split resources in the prepared code package
-├── train_dual.py           # OS-MN40-CMR training and shared evaluation
+├── train.py                # OS-MN40-CMR training and shared evaluation
 ├── train_modelnet10.py     # OS-MN10-CMR training
 ├── train_abo.py            # OS-ABO21-CMR training
 ├── train.sh
@@ -221,20 +205,8 @@ TeDiff/
 └── train_abo.sh
 ```
 
-For MN40, the runtime split manifests must be under the dataset root's `splits/` directory, as shown above.
 
-## Citation
 
-If you find this work useful, please cite:
-
-```bibtex
-@inproceedings{li2027tediff,
-  title={TeDiff: Test-Time Diffusion for Open-Set 2D-3D Cross-Modal Retrieval},
-  author={Li, Xianhe and Yu, Jie and Wang, Wenjie and He, Xinwei and Wang, Yulong},
-  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
-  year={2027}
-}
-```
 
 ## Acknowledgments
 
