@@ -56,6 +56,8 @@ pip install numpy==1.23.5 scipy==1.10.1 scikit-learn==1.3.2 h5py==3.7.0
 
 ## Datasets
 
+Our benchmarks are constructed from the datasets provided by [RONO](https://github.com/penghu-cs/RONO/tree/ModelNet) and [HGM²R](https://github.com/iMoonLab/HGM2R), following the data splits of HGM²R. Point-cloud features are extracted using [ULIP-2](https://github.com/salesforce/ULIP). Depth views are rendered using the [PointCLIP](https://github.com/ZrrSkywalker/PointCLIP) rendering pipeline. Both RGB images and rendered depth views are encoded using the corresponding pretrained CLIP image encoder. We provide the pre-extracted features for reproduction.
+
 ### Benchmark splits
 
 | Benchmark | Seen categories | Unseen categories | Train objects | Test objects |
@@ -65,26 +67,15 @@ pip install numpy==1.23.5 scipy==1.10.1 scikit-learn==1.3.2 h5py==3.7.0
 | OS-ABO21-CMR | 4 | 17 | 1,082 | 5,557 |
 
 
-### Download status
+### Download
 
-| Resource | Availability |
+| Dataset | Pre-extracted Features |
 | :--- | :--- |
-| Paper | Public link to be added |
-| Benchmark split manifests | Download link to be added |
-| Pre-extracted RGB, point-cloud, and depth features | Download links to be added |
-| Trained TeDiff checkpoints | Download links to be added |
+| OS-MN10-CMR | Coming soon |
+| OS-MN40-CMR | Coming soon |
+| OS-ABO21-CMR | Coming soon |
 
-### Feature inputs
-
-The provided training pipeline uses three pre-extracted inputs per object:
-
-| Input | Description |
-| :--- | :--- |
-| RGB image features | Per-view image descriptors; the main setting uses two RGB views |
-| Point-cloud features | Geometric descriptors from the pretrained point-cloud encoder |
-| Depth features | Visual descriptors derived from ten rendered depth views |
-
-Features are matched by object identity. Keep object identifiers, labels, and feature keys consistent across all modalities and splits.
+Download and extract the data packages, then update the dataset paths in the corresponding training scripts.
 
 ### OS-MN40-CMR directory layout
 
