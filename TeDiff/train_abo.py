@@ -17,7 +17,7 @@ from tools.abo_dataset import (
     ABO_CORE_UNSEEN_CLASSES,
     abo_collate_fn,
 )
-from train_dual import test, train_epoch
+from train import test, train_epoch
 
 
 warnings.filterwarnings("ignore", category=FutureWarning)
