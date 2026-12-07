@@ -21,16 +21,9 @@ Official implementation of TeDiff for open-set 2D-3D cross-modal retrieval.
 Conventional 2D-3D cross-modal retrieval is under the closed-set setting, aiming to learn discriminative cross-modal representations for known, predefined categories. The learned correspondences, however, often generalize poorly to unseen categories in open-world scenarios. In this paper, we first introduce a novel open-set 2D-3D cross-modal retrieval task. Then, we propose a simple but effective framework termed Test-Time Diffusion (TeDiff) for this task. We demonstrate that by utilizing local neighborhood structures within the unseen gallery at test time, TeDiff effectively mitigates the semantic shift from seen to unseen categories. It works by constructing a similarity-aware neighborhood graph over unseen gallery features and performing feature diffusion, thereby strengthening informative local relations while reducing the influence of unreliable connections. With the diffused gallery, we further refine each query representation by aggregating the diffused features of its most relevant cross-modal neighbors, thereby improving the consistency between query and gallery. To bridge the modality gap, we further fuse point cloud geometric representations with visual features extracted from projected depth views for better alignment with 2D representations. Finally, we curate three benchmarks (i.e., OS-MN10-CMR, OS-MN40-CMR, and OS-ABO21-CMR) and conduct extensive evaluations. By re-implementing 12 competitive cross-modal methods as baselines, we show that TeDiff greatly surpasses all counterparts. Remarkably, we achieve substantial mAP gains of 24.36% and 25.54% over the best-performing counterpart on OS-MN10-CMR and OS-MN40-CMR, respectively.
 
 ## Framework
-
 ![TeDiff framework](TeDiff/img/framework.png)
 
-
-Overview of our framework. During training, image features are aligned with both point cloud geometric features
-and visual-domain features to learn cross-modal representations. During inference, (a) Geometry-Visual Representation
-Fusion (GVRF) integrates the geometric and visual-domain features into more discriminative 3D embeddings. (b) Gallery
-Neighborhood Diffusion(GND)enhancesgalleryrepresentationsbypropagatingfeaturesoverasimilarity-awareneighborhood
-graph, while (c) Cross-Modal Query Refinement (CMQR) updates query representations using informative cross-modal
-neighbors from the diffused gallery.
+Overview of our framework. During training, image features are aligned with both point cloud geometric features and visual-domain features to learn cross-modal representations. During inference, (a) Geometry-Visual Representation Fusion (GVRF) integrates the geometric and visual-domain features into more discriminative 3D embeddings. (b) Gallery Neighborhood Diffusion(GND) enhancesgalleryrepresentationsbypropagatingfeaturesoverasimilarity-awareneighborhood graph, while (c) Cross Modal Query Refinement (CMQR) updates query representations using informative cross-modal neighbors from the diffused gallery.
 ## Environment
 
 The training code requires Linux, an NVIDIA GPU, CUDA-enabled PyTorch, NumPy, SciPy, scikit-learn, and h5py. Install PyTorch for your CUDA environment using the [official installation instructions](https://pytorch.org/get-started/locally/), then install the remaining core dependencies:
