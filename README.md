@@ -69,7 +69,9 @@ Our benchmarks are constructed from the datasets provided by [RONO](https://gith
 
 ### Download
 
-| Dataset | Pre-extracted Features |
+Each package includes raw data, fixed train/test splits, and pre-extracted features.
+
+| Dataset | Download |
 | :--- | :--- |
 | OS-MN10-CMR | Coming soon |
 | OS-MN40-CMR | Coming soon |
