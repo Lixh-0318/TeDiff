@@ -8,7 +8,7 @@
 
 Xianhe Li, Jie Yu, Wenjie Wang, Xinwei He, Yulong Wang
 
-[Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Evaluation](#training-and-evaluation) 
+[Abstract](#Abstract) | [Framework](#Framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-evaluation) 
 
 </div>
 
@@ -117,7 +117,7 @@ Each MN40 split manifest is a JSON list with records containing:
 
 The configuration names are `b16` (512-dimensional inputs) and `bigG14` (1280-dimensional inputs) in `tools/feature_config.py`.
 
-## Training and Evaluation
+## Training and Testing
 
 Run commands from the code repository root, where `train.py` is located.
 
