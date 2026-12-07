@@ -82,9 +82,9 @@ Each package includes raw data, fixed train/test splits, and pre-extracted featu
 
 | Dataset | Download |
 | :--- | :--- |
-| OS-MN10-CMR | Coming soon |
-| OS-MN40-CMR | Coming soon |
-| OS-ABO21-CMR | Coming soon |
+| OS-MN10-CMR | [MN10](https://huggingface.co/datasets/Lixh-0318/TeDiff/tree/main/OS-MN10-CMR)|
+| OS-MN40-CMR | [MN40](https://huggingface.co/datasets/Lixh-0318/TeDiff/tree/main/OS-MN40-CMR) |
+| OS-ABO21-CMR | [ABO21](https://huggingface.co/datasets/Lixh-0318/TeDiff/tree/main/OS-ABO-CMR) |
 
 Download and extract the data packages, then update the dataset paths in the corresponding training scripts.
 
