@@ -167,6 +167,7 @@ python train_abo.py
 
 ```text
 TeDiff/
+├── img/                    # Paper and supplementary
 ├── models/                 # Image and point/depth projection modules
 ├── losses/                 # Cross-modal and supervised contrastive losses
 ├── tools/                  # Dataset loaders and feature configuration
