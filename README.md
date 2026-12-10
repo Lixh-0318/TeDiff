@@ -7,9 +7,9 @@
 **AAAI 2027**
 
 <p align="center">
-  <b>Xianhe Li</b><sup>1,2</sup>,
-  <b>Jie Yu</b><sup>1,2</sup>,
-  <b>Wenjie Wang</b><sup>1,2</sup>,
+  <b>Xianhe Li</b><sup>1,2,3</sup>,
+  <b>Jie Yu</b><sup>1,2,3</sup>,
+  <b>Wenjie Wang</b><sup>1,2,3</sup>,
   <b>Xinwei He</b><sup>1,2,3,*</sup>,
   <b>Yulong Wang</b><sup>1,2,3,*</sup>
 </p>
