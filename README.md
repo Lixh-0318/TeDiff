@@ -20,7 +20,7 @@
   <sup>3</sup>Key Laboratory of Smart Farming Technology for Agricultural Animals, Ministry of Agriculture and Rural Affairs, China
 </p>
 
- [Abstract](TeDiff-#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) | [Paper](TeDiff/img/TeDiff.pdf) 
+ [Abstract](TeDiff-#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) | [Paper](TeDiff/img/TeDiff.png) 
 </div>
 
 ## Abstract
