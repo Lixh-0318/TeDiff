@@ -20,8 +20,7 @@
   <sup>3</sup>Key Laboratory of Smart Farming Technology for Agricultural Animals, Ministry of Agriculture and Rural Affairs, China
 </p>
 
- [Abstract](TeDiff-#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) | [Paper](TeDiff/img/TeDiff.pdf) | [Supplementary](TeDiff/img/TeDiff-Supplementary.pdf) 
-
+ [Abstract](TeDiff-#abstract) | [Framework](#framework) | [Environment](#environment) | [Datasets](#datasets) | [Training-and-Testing](#training-and-testing) | [Paper](TeDiff/img/TeDiff.pdf) 
 </div>
 
 ## Abstract
@@ -65,7 +64,7 @@ pip install numpy==1.23.5 scipy==1.10.1 scikit-learn==1.3.2 h5py==3.7.0
 
 ## Datasets
 
-Our benchmarks are constructed from the datasets provided by [RONO](https://github.com/penghu-cs/RONO/tree/ModelNet) and [HGM²R](https://github.com/iMoonLab/HGM2R), following the data splits of HGM²R. Point-cloud features are extracted using [ULIP-2](https://github.com/salesforce/ULIP). Depth views are rendered using the [PointCLIP](https://github.com/ZrrSkywalker/PointCLIP) rendering pipeline. Both RGB images and rendered depth views are encoded using the corresponding pretrained CLIP image encoder. We provide the raw data, fixed train/test splits, and pre-extracted features for reproduction.
+Our benchmarks are constructed from the datasets provided by [RONO](https://github.com/penghu-cs/RONO/tree/ModelNet) and [HGM²R](https://github.com/iMoonLab/HGM2R), following the data splits of HGM²R. Point-cloud features are extracted using PointBert. Depth views are rendered using the [PointCLIP](https://github.com/ZrrSkywalker/PointCLIP) rendering pipeline. Both RGB images and rendered depth views are encoded using the pretrained CLIP image encoder. We provide the raw data, fixed train/test splits, and pre-extracted features for reproduction.
 
 ### Benchmark splits
 
