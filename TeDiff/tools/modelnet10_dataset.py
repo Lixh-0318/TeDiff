@@ -1,25 +1,12 @@
 import json
 import os
-import sys
 
 import h5py
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-
-try:
-    import numpy.core as numpy_core
-    import numpy.core.fromnumeric as numpy_fromnumeric
-    import numpy.core.multiarray as numpy_multiarray
-    import numpy.core.numeric as numpy_numeric
-
-    sys.modules["numpy._core"] = numpy_core
-    sys.modules["numpy._core.fromnumeric"] = numpy_fromnumeric
-    sys.modules["numpy._core.multiarray"] = numpy_multiarray
-    sys.modules["numpy._core.numeric"] = numpy_numeric
-except Exception as exc:
-    print(">>> [WARN] numpy._core compatibility patch failed:", exc)
+import tools.numpy_compat  # noqa: F401  (numpy._core alias for torch.load)
 
 
 MODELNET10_SEEN_CLASSES = [2, 8]

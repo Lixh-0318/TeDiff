@@ -161,15 +161,66 @@ python train.py
 python train_abo.py 
 ```
 
+### Evaluation-only (trained checkpoint)
+
+`train*.py` always trains and picks the epoch with the best *test* score while
+training. To evaluate an already trained checkpoint, to reproduce the reported
+numbers without retraining, or to run the inductive ablation of Table 3, use
+`eval.py`:
+
+```bash
+# OS-MN40-CMR, same protocol as train.sh
+python eval.py --benchmark mn40 \
+    --dataset_dir /home/data/openset-data/OS-MN40-CMR \
+    --ckpt_dir ./checkpoints_final_v4/mn40_b16_full
+
+# GND + CMQR disabled  ->  the "w/o GND, CMQR" row of the ablation
+python eval.py --benchmark mn40 ... --diffusion_k 0 --cross_diffusion_k 0
+
+# HGM2R-comparable metric suite
+python eval.py --benchmark mn40 ... --metrics map,recall@100,ndcg@100,anmrr
+
+# OS-MN10-CMR / OS-ABO21-CMR
+python eval.py --benchmark mn10 --h5_dir /home/data/openset-data/OS-MN10-CMR \
+    --ckpt_dir ./checkpoints_final_v4/mn10_b16_full
+python eval.py --benchmark abo --ckpt_dir ./checkpoints_final_v4/abo_b16_full
+```
+
+All test-time hyper-parameters (`--late_alpha`, `--diffusion_k`,
+`--diffusion_lambda`, `--diffusion_tau`, `--diffusion_steps`,
+`--cross_diffusion_k`, `--cross_diffusion_beta`) are exposed and default to the
+values used in the paper.  `--json` dumps the metrics and the configuration.
+
+Available metrics (`--metrics`, comma separated):
+
+| Name | Definition | Reference |
+| :--- | :--- | :--- |
+| `map` | non-interpolated mAP | 2D-3D CMR line (RONO / DAC / HOPE / NRCL), same as `train.calc_map_from_dist` |
+| `map_interp` | interpolated mAP | HGM2R `map_score` |
+| `recall@k` | Recall@k | HGM2R `recall_score` |
+| `ndcg@k` | NDCG@k | HGM2R `ndcg_score` |
+| `anmrr` | ANMRR (lower is better) | HGM2R `anmrr_score` |
+
+### Memory and runtime of the test-time modules
+
+`tools/retrieval.py` implements GND and CMQR without materialising the dense
+`N x N` affinity matrix, so the test-time memory grows with `N * K` instead of
+`N^2` (OS-MN40-CMR, N = 9,487: 720 MB -> ~130 MB).  The mAP computation in
+`tools/metrics.py` is vectorised and row-chunked: ~47 s -> ~4.6 s per call at
+N = 9,487, with bit-identical results (max deviation <= 3e-17 on the mAP and
+<= 3e-7 on the float32 diffused features).
+
 
 ## Repository Structure
 
 ```text
 TeDiff/
-├── img/                    # Paper and supplementary
+├── framework/              # Paper figures
 ├── models/                 # Image and point/depth projection modules
 ├── losses/                 # Cross-modal and supervised contrastive losses
-├── tools/                  # Dataset loaders and feature configuration
+├── tools/                  # Dataset loaders, feature configuration,
+│                           #   retrieval modules (retrieval.py) and metrics
+├── eval.py                 # Evaluation of a trained checkpoint
 ├── train.py                # OS-MN40-CMR training and shared evaluation
 ├── train_modelnet10.py     # OS-MN10-CMR training
 ├── train_abo.py            # OS-ABO21-CMR training

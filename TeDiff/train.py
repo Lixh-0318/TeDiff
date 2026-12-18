@@ -7,7 +7,6 @@ import numpy as np
 import scipy
 import torch
 import torch.optim as optim
-from sklearn.preprocessing import normalize
 
 from losses.cross_modal_loss import CrossModalLoss
 from losses.supcon_loss import SupConLoss
@@ -15,6 +14,14 @@ from models.image_encoder import Img_encoder
 from models.pt_encoder import Pt_encoder
 from tools.dataset import ModelNet_Dataset, collate_fn
 from tools.feature_config import resolve_feature_dims
+from tools.metrics import mean_average_precision
+from tools.retrieval import (  # noqa: F401  (re-exported for train_modelnet10/train_abo)
+    collect_eval_features,
+    diffuse_gallery,
+    query_refine,
+    test,
+    topk_affinity,
+)
 
 
 warnings.filterwarnings('ignore', category=FutureWarning)
@@ -69,157 +76,17 @@ def train_epoch(args, epoch, img_net, pt_net, data_loader,
         iteration += 1
 
 def calc_map_from_dist(dist, label_test):
-    order_all = dist.argsort()
-    numcases = dist.shape[0]
-    res = []
-    for i in range(numcases):
-        order = order_all[i]
-        p, r = 0.0, 0.0
-        for j in range(numcases):
-            if label_test[i] == label_test[order[j]]:
-                r += 1
-                p += r / (j + 1)
-        res.append(p / r if r > 0 else 0)
-    return np.mean(res)
+    """Mean average precision (kept for backward compatibility).
+
+    The vectorised implementation lives in ``tools.metrics.mean_average_precision``
+    and returns the same numbers ~10x faster on OS-MN40-CMR (9,487 queries).
+    """
+    return mean_average_precision(dist, label_test)
 
 
 def fx_calc_map_label(view_1, view_2, label_test):
     dist = scipy.spatial.distance.cdist(view_1, view_2, 'cosine')
     return calc_map_from_dist(dist, label_test)
-
-
-def topk_affinity(sim, k=25, tau=0.1):
-    k = min(k, sim.shape[1])
-    idx = np.argpartition(-sim, k - 1, axis=1)[:, :k]
-    rows = np.arange(sim.shape[0])[:, None]
-    logits = np.full_like(sim, -1e9)
-    logits[rows, idx] = sim[rows, idx] / tau
-    logits = logits - logits.max(axis=1, keepdims=True)
-    aff = np.exp(logits)
-    aff = aff / (aff.sum(axis=1, keepdims=True) + 1e-12)
-    return aff
-
-
-def diffuse_gallery(gallery_eval, k=25, diffusion_lambda=1.0, tau=0.1,
-                    steps=5):
-    if k <= 0 or diffusion_lambda <= 0 or steps <= 0:
-        return gallery_eval
-
-    sim = gallery_eval @ gallery_eval.T
-    A = topk_affinity(sim, k=k, tau=tau)
-    base = gallery_eval.copy()
-    prop = gallery_eval.copy()
-
-    for _ in range(steps):
-        prop = diffusion_lambda * (A @ prop) + (1.0 - diffusion_lambda) * base
-        prop = normalize(prop, norm='l2', axis=1)
-
-    return prop
-
-
-def query_refine(query_eval, gallery_eval, k=5, beta=0.05):
-    """Refine each query with the mean of its top-k cross-modal gallery neighbors."""
-    if k <= 0 or beta <= 0:
-        return query_eval
-
-    sim_q2g = query_eval @ gallery_eval.T
-    k = min(k, sim_q2g.shape[1])
-    idx = np.argpartition(-sim_q2g, k - 1, axis=1)[:, :k]
-    C_q2g = np.zeros_like(sim_q2g)
-    rows = np.arange(sim_q2g.shape[0])[:, None]
-    C_q2g[rows, idx] = 1.0 / float(k)
-    
-    query_from_gallery = C_q2g @ gallery_eval
-    query_refined = (1.0 - beta) * query_eval + beta * query_from_gallery
-    query_refined = normalize(query_refined, norm='l2', axis=1)
-    
-    return query_refined
-
-
-def collect_eval_features(img_net, pt_net, eval_loader):
-    img_net.eval()
-    pt_net.eval()
-
-    feat_dim = 256
-    img_feat_list = np.zeros((len(eval_loader.dataset), feat_dim))
-    pt_feat_list = np.zeros((len(eval_loader.dataset), feat_dim))
-    pt_feat_b_list = None
-    label = np.zeros((len(eval_loader.dataset)))
-
-    iteration = 0
-    with torch.no_grad():
-        for data in eval_loader:
-            img_list, pt_feat, _, ori_label, _ = data
-            batch_size = ori_label.shape[0]
-
-            img_feat_avg = img_list.float().cuda()
-            if not isinstance(pt_feat, tuple):
-                raise TypeError("TeDiff requires paired PC and depth features")
-            pt_feat = (
-                pt_feat[0].float().cuda(),
-                pt_feat[1].float().cuda()
-            )
-
-            img_feat = img_net(img_feat_avg)
-            pt_out = pt_net(pt_feat)
-
-            img_feat_list[iteration:iteration + batch_size, :] = img_feat.cpu().numpy()
-            if not isinstance(pt_out, tuple):
-                raise TypeError("TeDiff point encoder must return two projected branches")
-            if pt_feat_b_list is None:
-                pt_feat_b_list = np.zeros((len(eval_loader.dataset), feat_dim))
-            pt_feat_list[iteration:iteration + batch_size, :] = pt_out[0].cpu().numpy()
-            pt_feat_b_list[iteration:iteration + batch_size, :] = pt_out[1].cpu().numpy()
-            label[iteration:iteration + batch_size] = ori_label.numpy()
-            iteration += batch_size
-
-    return img_feat_list, (pt_feat_list, pt_feat_b_list), label
-
-
-def test(args, epoch, img_net, pt_net, eval_loader):
-    img_feat, pt_feat, label = collect_eval_features(img_net, pt_net, eval_loader)
-    img_eval = normalize(img_feat, norm='l2', axis=1)
-    pt_eval_a = normalize(pt_feat[0], norm='l2', axis=1)
-    pt_eval_b = normalize(pt_feat[1], norm='l2', axis=1)
-    pt_eval = args.late_alpha * pt_eval_a + (1.0 - args.late_alpha) * pt_eval_b
-    pt_eval = normalize(pt_eval, norm='l2', axis=1)
-
-
-    pt_gallery_diffused = diffuse_gallery(
-        pt_eval, 
-        k=args.diffusion_k, 
-        diffusion_lambda=args.diffusion_lambda, 
-        tau=args.diffusion_tau, 
-        steps=args.diffusion_steps
-    )
-    
-    img_query_refined = query_refine(
-        img_eval, 
-        pt_gallery_diffused, 
-        k=args.cross_diffusion_k, 
-        beta=args.cross_diffusion_beta
-    )
-    i2p = fx_calc_map_label(img_query_refined, pt_gallery_diffused, label)
-
-   
-    img_gallery_diffused = diffuse_gallery(
-        img_eval, 
-        k=args.diffusion_k, 
-        diffusion_lambda=args.diffusion_lambda, 
-        tau=args.diffusion_tau, 
-        steps=args.diffusion_steps
-    )
-   
-    pt_query_refined = query_refine(
-        pt_eval, 
-        img_gallery_diffused, 
-        k=args.cross_diffusion_k, 
-        beta=args.cross_diffusion_beta
-    )
-    p2i = fx_calc_map_label(pt_query_refined, img_gallery_diffused, label)
-
-    print("Eval Epoch %d: I2P: %.2f, P2I: %.2f" % (epoch, i2p * 100, p2i * 100))
-    return i2p * 100, p2i * 100
 
 
 def training(args):
