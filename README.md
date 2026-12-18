@@ -127,6 +127,39 @@ Each MN40 split manifest is a JSON list with records containing:
 
 The configuration names are `b16` (512-dimensional inputs) and `bigG14` (1280-dimensional inputs) in `tools/feature_config.py`.
 
+## Training-free test-time baselines
+
+GND and CMQR have **no learnable parameters**: they operate only on the frozen
+embeddings of the test set.  The same post-processing can be applied to the
+embeddings of any baseline, and both modules have well-known predecessors:
+
+| TeDiff component | Equivalent in the retrieval literature |
+| :--- | :--- |
+| GND | manifold diffusion (Iscen et al., CVPR 2017) |
+| CMQR (`--cross_diffusion_beta 1.0`) | alpha-query expansion, alpha-QE (Chum et al., ICCV 2007) |
+| gallery-side expansion | database-side augmentation, DBA (Arandjelovic & Zisserman, CVPR 2012) |
+
+`transductive_baselines.py` evaluates all of them, plus k-reciprocal re-ranking
+(Zhong et al., CVPR 2017), on the same embeddings, so that the part of the gap
+coming from the representation and the part coming from the test-time procedure
+can be separated:
+
+```bash
+# frozen features of OS-MN40-CMR  ->  the "no training at all" reference
+python transductive_baselines.py \
+    --dataset_dir /home/data/openset-data/OS-MN40-CMR --feat_backbone b16
+
+# any other embedding (torch.save-ed dict with image/pc/depth/labels)
+python transductive_baselines.py --embeddings my_baseline_test.pt \
+    --methods cosine,gnd_cmqr --json result.json
+```
+
+The script is self-contained (no import from the training code) so that it can
+be run against an external embedding; `--view_mode {mean,fixed2,random2}` and
+`--late_alpha` control the image-view and geometry/vision fusion so that the
+embeddings match the protocol of the corresponding training script.
+
+
 ## Training and Testing
 
 
@@ -160,38 +193,6 @@ python train_modelnet10.py
 python train.py 
 python train_abo.py 
 ```
-
-## Training-free test-time baselines
-
-GND and CMQR have **no learnable parameters**: they operate only on the frozen
-embeddings of the test set.  The same post-processing can be applied to the
-embeddings of any baseline, and both modules have well-known predecessors:
-
-| TeDiff component | Equivalent in the retrieval literature |
-| :--- | :--- |
-| GND | manifold diffusion (Iscen et al., CVPR 2017) |
-| CMQR (`--cross_diffusion_beta 1.0`) | alpha-query expansion, alpha-QE (Chum et al., ICCV 2007) |
-| gallery-side expansion | database-side augmentation, DBA (Arandjelovic & Zisserman, CVPR 2012) |
-
-`transductive_baselines.py` evaluates all of them, plus k-reciprocal re-ranking
-(Zhong et al., CVPR 2017), on the same embeddings, so that the part of the gap
-coming from the representation and the part coming from the test-time procedure
-can be separated:
-
-```bash
-# frozen features of OS-MN40-CMR  ->  the "no training at all" reference
-python transductive_baselines.py \
-    --dataset_dir /home/data/openset-data/OS-MN40-CMR --feat_backbone b16
-
-# any other embedding (torch.save-ed dict with image/pc/depth/labels)
-python transductive_baselines.py --embeddings my_baseline_test.pt \
-    --methods cosine,gnd_cmqr --json result.json
-```
-
-The script is self-contained (no import from the training code) so that it can
-be run against an external embedding; `--view_mode {mean,fixed2,random2}` and
-`--late_alpha` control the image-view and geometry/vision fusion so that the
-embeddings match the protocol of the corresponding training script.
 
 
 ## Repository Structure
