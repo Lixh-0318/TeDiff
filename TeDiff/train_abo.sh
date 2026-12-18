@@ -26,6 +26,11 @@ run_abo_full() {
         --weight_decay 1e-3 \
         --w_inst_c 0.05 \
         --w_intra 0.05 \
+        # NOTE: Appendix B of the paper reports lambda = 0.05 for OS-ABO21-CMR
+        # (L = L_intra + 0.05 * L_cross).  These two flags give a 1:1 ratio, so
+        # they do not implement that lambda; use --lambda_cross 0.05 to train
+        # with the formulation of Eq. (5) (see README, "Loss definitions and
+        # the paper's lambda").
         --train_img_views 2 \
         --eval_img_views 2 \
         --late_alpha 0.5 \

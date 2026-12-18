@@ -20,6 +20,32 @@ from tools.feature_config import resolve_feature_dims
 warnings.filterwarnings('ignore', category=FutureWarning)
 
 
+def build_criteria(args, inst_temp=0.1, supcon_temp=0.1):
+    """Build the two training criteria.
+
+    ``--lambda_cross`` switches from the released weighting convention to the
+    formulation written in the paper:
+
+        L_intra  = L_I + L_P + L_D                            (Eq. 2, summed)
+        L_cross  = L_IP + L_ID                                (Eq. 4, summed)
+        L_train  = L_intra + lambda_cross * L_cross           (Eq. 5)
+
+    With ``--lambda_cross`` the cross-modal term uses the Eq. (3) denominator
+    (only the other modality) and SupConLoss drops its
+    ``temperature / base_temperature`` factor so that Eq. (1) is exact.
+    Without it the released behaviour is reproduced bit for bit.
+    """
+    if getattr(args, 'lambda_cross', None) is not None:
+        inst = CrossModalLoss(temp=inst_temp, denominator='modal',
+                              two_directions=False)
+        intra = SupConLoss(temperature=supcon_temp,
+                           base_temperature=supcon_temp)
+    else:
+        inst = CrossModalLoss(temp=inst_temp)
+        intra = SupConLoss(temperature=supcon_temp)
+    return inst.cuda(), intra.cuda()
+
+
 def train_epoch(args, epoch, img_net, pt_net, data_loader,
                 optimizer_img, optimizer_pt,
                 inst_criterion, intra_criterion):
@@ -49,14 +75,21 @@ def train_epoch(args, epoch, img_net, pt_net, data_loader,
         pt_feat_a, pt_feat_b = pt_out
         inst_a = inst_criterion(torch.cat((img_feat, pt_feat_a), dim=0))
         inst_b = inst_criterion(torch.cat((img_feat, pt_feat_b), dim=0))
-        inst_loss = (inst_a + inst_b) / 2.0
 
         intra_img_loss = intra_criterion(img_feat, target)
         intra_a_loss = intra_criterion(pt_feat_a, target)
         intra_b_loss = intra_criterion(pt_feat_b, target)
-        intra_loss = (intra_img_loss + intra_a_loss + intra_b_loss) / 3.0
 
-        loss = args.w_inst_c * inst_loss + args.w_intra * intra_loss
+        lambda_cross = getattr(args, 'lambda_cross', None)
+        if lambda_cross is not None:
+            # Eq. (2), (4) and (5): the branch losses are summed, not averaged
+            inst_loss = inst_a + inst_b
+            intra_loss = intra_img_loss + intra_a_loss + intra_b_loss
+            loss = intra_loss + lambda_cross * inst_loss
+        else:
+            inst_loss = (inst_a + inst_b) / 2.0
+            intra_loss = (intra_img_loss + intra_a_loss + intra_b_loss) / 3.0
+            loss = args.w_inst_c * inst_loss + args.w_intra * intra_loss
 
         loss.backward()
         optimizer_img.step()
@@ -236,8 +269,7 @@ def training(args):
     pt_net = Pt_encoder(pc_dim=args.pc_pre_extracted_dim,
                         depth_dim=args.depth_pre_extracted_dim).cuda()
 
-    inst_criterion = CrossModalLoss(temp=0.1).cuda()
-    intra_criterion = SupConLoss(temperature=0.1).cuda()
+    inst_criterion, intra_criterion = build_criteria(args)
 
     optimizer_img = optim.Adam(img_net.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     optimizer_pt = optim.Adam(pt_net.parameters(), lr=args.lr_pt, weight_decay=args.weight_decay)
@@ -305,6 +337,11 @@ if __name__ == "__main__":
     parser.add_argument('--lr_step', type=int, default=100)
     parser.add_argument('--w_inst_c', type=float, default=1.5)
     parser.add_argument('--w_intra', type=float, default=1.0)
+    parser.add_argument('--lambda_cross', type=float, default=None,
+                        help='paper Eq. (5) weight: L = L_intra + lambda * L_cross. '
+                             'When given it overrides --w_inst_c/--w_intra and also '
+                             'switches to the Eq. (1)-(4) loss definitions and '
+                             'denominators; leave it unset to reproduce the released runs.')
     parser.add_argument('--weight_decay', type=float, default=1e-3)
     parser.add_argument('--per_print', type=int, default=20)
     parser.add_argument('--save', type=str, default='./checkpoints_final_v4/mn40_b16_full')

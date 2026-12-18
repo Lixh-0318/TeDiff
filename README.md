@@ -132,6 +132,39 @@ The configuration names are `b16` (512-dimensional inputs) and `bigG14` (1280-di
 
 The final console summary reports I2P, P2I, Mean, and the selected epoch. This command trains the downstream model and evaluates it during training; it does not load an existing checkpoint for evaluation only.
 
+### Loss definitions and the paper's lambda
+
+The paper writes the objective as (Eq. 1-5)
+
+```text
+L_intra  = L_I + L_P + L_D          (sum over the three branches)
+L_IP     = -(1/2B) * sum_i ( log A + log B )    denominator over the B
+L_ID                                             samples of the other modality
+L_cross  = L_IP + L_ID
+L_train  = L_intra + lambda * L_cross
+```
+
+The released training loop uses a slightly different convention:
+
+| | released code | paper |
+| :--- | :--- | :--- |
+| rescaling of the branch losses | `inst_loss = (inst_a + inst_b) / 2` and `intra_loss = (L_I + L_P + L_D) / 3` | summed |
+| Softmax denominator of `CrossModalLoss` | all `2B - 1` other samples of the batch | the `B` samples of the other modality |
+| returned value of `CrossModalLoss` | `2 * loss` (the "two directions" of the symmetric similarity matrix are the same term; the duplicate is now explicit instead of being computed twice) | `loss` |
+| `SupConLoss` | multiplied by `temperature / base_temperature = 0.1 / 0.07` | not scaled |
+
+Because of the `/2`, `/3` and `*2` factors, `w_inst_c / w_intra` is **not** the
+`lambda` of Eq. (5): the delivered launch scripts give an effective ratio of
+`6 * w_inst_c / w_intra` in the paper's units (i.e. `lambda = 9` for
+OS-MN10-CMR / OS-MN40-CMR and `lambda = 6` for OS-ABO21-CMR). In particular
+Appendix B reports `lambda = 0.05` for OS-ABO21-CMR, while `train_abo.sh`
+passes `--w_inst_c 0.05 --w_intra 0.05`, i.e. a 1:1 ratio.
+
+Pass `--lambda_cross LAMBDA` to any training script to use the paper's
+formulation directly (`L = L_intra + lambda * L_cross`, with the Eq. (1), (3)
+and (4) definitions above). Without the flag the released behaviour is
+reproduced bit for bit.
+
 ### Dataset launch scripts
 
 The prepared code includes launch scripts for all three benchmarks:

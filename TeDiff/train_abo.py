@@ -7,8 +7,6 @@ import numpy as np
 import torch
 import torch.optim as optim
 
-from losses.cross_modal_loss import CrossModalLoss
-from losses.supcon_loss import SupConLoss
 from models.image_encoder import Img_encoder
 from models.pt_encoder import Pt_encoder
 from tools.abo_dataset import (
@@ -17,7 +15,7 @@ from tools.abo_dataset import (
     ABO_CORE_UNSEEN_CLASSES,
     abo_collate_fn,
 )
-from train import test, train_epoch
+from train import build_criteria, test, train_epoch
 
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -94,8 +92,8 @@ def training(args):
         depth_dim=args.depth_pre_extracted_dim,
     ).cuda()
 
-    inst_criterion = CrossModalLoss(temp=args.inst_temp).cuda()
-    intra_criterion = SupConLoss(temperature=args.supcon_temp).cuda()
+    inst_criterion, intra_criterion = build_criteria(
+        args, inst_temp=args.inst_temp, supcon_temp=args.supcon_temp)
 
     optimizer_img = optim.Adam(
         img_net.parameters(),
@@ -243,6 +241,12 @@ if __name__ == "__main__":
 
     parser.add_argument("--w_inst_c", type=float, default=0.05)
     parser.add_argument("--w_intra", type=float, default=0.05)
+    parser.add_argument("--lambda_cross", type=float, default=None,
+                        help="paper Eq. (5) weight: L = L_intra + lambda * L_cross "
+                             "(the paper reports 0.05 for OS-ABO21-CMR). When given it "
+                             "overrides --w_inst_c/--w_intra and also switches to the "
+                             "Eq. (1)-(4) loss definitions and denominators; leave it "
+                             "unset to reproduce the released runs.")
     parser.add_argument("--inst_temp", type=float, default=0.1)
     parser.add_argument("--supcon_temp", type=float, default=0.1)
     parser.add_argument("--per_print", type=int, default=20)

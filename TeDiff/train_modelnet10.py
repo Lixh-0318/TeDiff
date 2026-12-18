@@ -7,8 +7,6 @@ import numpy as np
 import torch
 import torch.optim as optim
 
-from losses.cross_modal_loss import CrossModalLoss
-from losses.supcon_loss import SupConLoss
 from models.image_encoder import Img_encoder
 from models.pt_encoder import Pt_encoder
 from tools.modelnet10_dataset import (
@@ -17,7 +15,7 @@ from tools.modelnet10_dataset import (
     ModelNet10FeatureDataset,
     modelnet10_collate_fn,
 )
-from train import test, train_epoch
+from train import build_criteria, test, train_epoch
 
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -93,8 +91,7 @@ def training(args):
         depth_dim=args.depth_pre_extracted_dim,
     ).cuda()
 
-    inst_criterion = CrossModalLoss(temp=0.1).cuda()
-    intra_criterion = SupConLoss(temperature=0.1).cuda()
+    inst_criterion, intra_criterion = build_criteria(args)
 
     optimizer_img = optim.Adam(
         img_net.parameters(), lr=args.lr, weight_decay=args.weight_decay)
@@ -205,6 +202,11 @@ if __name__ == "__main__":
     parser.add_argument("--weight_decay", type=float, default=1e-3)
     parser.add_argument("--w_inst_c", type=float, default=1.5)
     parser.add_argument("--w_intra", type=float, default=1.0)
+    parser.add_argument("--lambda_cross", type=float, default=None,
+                        help="paper Eq. (5) weight: L = L_intra + lambda * L_cross. "
+                             "When given it overrides --w_inst_c/--w_intra and also "
+                             "switches to the Eq. (1)-(4) loss definitions and "
+                             "denominators; leave it unset to reproduce the released runs.")
     parser.add_argument("--per_print", type=int, default=20)
     parser.add_argument("--train_img_views", type=int, default=2)
     parser.add_argument("--eval_img_views", type=int, default=2)
